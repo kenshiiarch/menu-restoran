@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Restoran Online</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.2);
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Tombol Keranjang */
+        .cart-container {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+        }
+
+        .cart-btn {
+            background: white;
+            color: #ff6b6b;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .cart-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Kategori */
+        .category-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            background: white;
+            border: 2px solid #ddd;
+            padding: 10px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab.active, .tab:hover {
+            background: #ff6b6b;
+            color: white;
+            border-color: #ff6b6b;
+        }
+
+        /* Grid Menu */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.12);
+        }
+
+        .menu-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background-color: #f0f0f0;
+        }
+
+        .menu-details {
+            padding: 20px;
+        }
+
+        .menu-title {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .menu-desc {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            min-height: 40px;
+        }
+
+        .menu-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .menu-price {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+
+        .add-to-cart {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .add-to-cart:hover {
+            background: #3d8b40;
+        }
+
+        /* Modal Keranjang */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 15px;
+            overflow: hidden;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            background: #ff6b6b;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close {
+            font-size: 30px;
+            cursor: pointer;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .item-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .qty-btn {
+            background: #f0f0f0;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            background: #f9f9f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .checkout-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .clear-btn {
+            background: #666;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+        }
+
+        .empty-cart {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            padding: 30px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px;
+            margin-top: 40px;
+            border-top: 1px solid #eee;
+            color: #666;
+        }
+
+        .copyright {
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+
+        /* Responsif */
+        @media (max-width: 768px) {
+            .cart-container {
+                position: static;
+                margin-top: 20px;
+                display: flex;
+                justify-content: center;
+            }
+            
+            .menu-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .modal-content {
+                margin: 0;
+                width: 100%;
+                height: 100%;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1><i class="fas fa-utensils"></i> Restoran Lezat</h1>
+            <p class="subtitle">Pesan langsung via HP, tanpa antri!</p>
+            
+            <!-- Keranjang Belanja -->
+            <div class="cart-container">
+                <button id="cartBtn" class="cart-btn">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cartCount">0</span> item
+                    <span id="cartTotal">Rp 0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Kategori Menu -->
+        <div class="category-tabs">
+            <button class="tab active" data-category="all">Semua</button>
+            <button class="tab" data-category="makanan">Makanan</button>
+            <button class="tab" data-category="minuman">Minuman</button>
+            <button class="tab" data-category="snack">Snack</button>
+        </div>
+
+        <!-- Daftar Menu -->
+        <div id="menuContainer" class="menu-grid">
+            <!-- Menu akan dimuat via JavaScript -->
+        </div>
+
+        <!-- Modal Keranjang -->
+        <div id="cartModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2><i class="fas fa-shopping-cart"></i> Keranjang Pesanan</h2>
+                    <span class="close">&times;</span>
+                </div>
+                <div id="cartItems" class="cart-items">
+                    <!-- Item keranjang akan dimuat di sini -->
+                    <p class="empty-cart">Keranjang masih kosong</p>
+                </div>
+                <div class="modal-footer">
+                    <div class="cart-summary">
+                        <p>Total: <strong id="modalTotal">Rp 0</strong></p>
+                    </div>
+                    <button id="checkoutBtn" class="checkout-btn">
+                        <i class="fas fa-print"></i> Cetak Pesanan
+                    </button>
+                    <button id="clearCart" class="clear-btn">
+                        <i class="fas fa-trash"></i> Kosongkan
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p class="copyright">© 2024 Restoran Lezat.</p>
+            <p style="margin-top: 10px; font-size: 0.8rem; color: #888;">
+                No. Meja: <strong id="tableNumber">-</strong> | 
+                Status: <span id="orderStatus" style="color: green;">Siap Pesan</span>
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // ==================== DATA MENU ====================
+        // SILAKAN UBAH MENU DI SINI!
+        const menuData = [
+            {
+                id: 1,
+                name: "Cheese Burger",
+                category: "makanan",
+                price: 20000,
+                image: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=400&h=250&fit=crop",
+                description: "Burger klasik dengan patty daging sapi juicy yang dipanggang sempurna, dilapisi keju leleh, selada segar, tomat, dan saus spesial dalam roti lembut."
+            },
+            {
+                id: 2,
+                name: "Spaghetti",
+                category: "makanan",
+                price: 19000,
+                image: "https://images.unsplash.com/photo-1612874742237-6526221588e3?w=400&h=250&fit=crop",
+                description: "Spaghetti al dente yang disajikan dengan saus gurih pilihan, dipadukan dengan bumbu khas yang meresap sempurna di setiap helainya."
+            },
+            {
+                id: 3,
+                name: "Fried Chicken",
+                category: "makanan",
+                price: 22000,
+                image: "https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w-400&h=250&fit=crop",
+                description: "Ayam goreng renyah di luar dan juicy di dalam, dibumbui rempah pilihan yang memberikan cita rasa gurih dan lezat."
+            },
+            {
+                id: 4,
+                name: "Double Beef Burger",
+                category: "makanan",
+                price: 24000,
+                image: "https://images.unsplash.com/photo-1705131186344-beaed61d95b4?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+                description: "Burger istimewa dengan dua lapis patty daging sapi yang tebal dan juicy, keju leleh berlimpah, serta saus spesial dalam roti empuk."
+            },
+            {
+                id: 5,
+                name: "Matcha Latte",
+                category: "minuman",
+                price: 13000,
+                image: "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?q=80&w=1171&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+                description: "Perpaduan bubuk matcha berkualitas tinggi dengan susu creamy, menghasilkan rasa lembut dengan aroma teh hijau yang khas."
+            },
+            {
+                id: 6,
+                name: "Coca Cola",
+                category: "minuman",
+                price: 10000,
+                image: "https://images.unsplash.com/photo-1618183507099-4fa269f9b0ee?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+                description: "Minuman soda berkarbonasi dengan rasa segar dan manis yang sempurna untuk menemani berbagai hidangan."
+            },
+            {
+                id: 7,
+                name: "Coffee Latte",
+                category: "minuman",
+                price: 12000,
+                image: "https://images.unsplash.com/photo-1611077146923-6b4964949f3c?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+                description: "Kombinasi espresso kuat dan susu hangat yang creamy, menghadirkan rasa kopi yang lembut dan seimbang."
+            },
+            {
+                id: 8,
+                name: "Mineral Water",
+                category: "minuman",
+                price: 5000,
+                image: "https://images.unsplash.com/photo-1616118132534-381148898bb4?q=80&w=764&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+                description: "Air mineral murni dan menyegarkan untuk menemani hidangan dan menjaga hidrasi tubuh."
+            },
+            {
+                id: 9,
+                name: "French Fries",
+                category: "snack",
+                price: 17000,
+                image: "https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+                description: "Kentang pilihan yang digoreng hingga keemasan, renyah di luar dan lembut di dalam, cocok dinikmati dengan saus favorit."
+            },
+            {
+                id: 10,
+                name: "Onion Ring",
+                category: "snack",
+                price: 15000,
+                image: "https://images.unsplash.com/photo-1639024471283-03518883512d?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+                description: "Irisan bawang bombay yang dibalut tepung renyah dan digoreng sempurna, menghadirkan rasa gurih dan manis alami."
+            },
+            {
+                id: 11,
+                name: "Chicken Burger",
+                category: "makanan",
+                price: 22000,
+                image: "https://images.unsplash.com/photo-1692737349870-e3bfc704ebf9?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+                description: "Burger dengan patty ayam renyah, dipadukan dengan selada segar, saus lezat, dan roti lembut."
+            },
+            {
+                id: 12,
+                name: "Lemon Tea",
+                category: "minuman",
+                price: 8000,
+                image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?q=80&w=764&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+                description: "Teh segar dengan perasan lemon asli yang memberikan rasa manis dan asam yang menyegarkan."
+            }
+        ];
+
+        // ==================== APLIKASI LOGIC ====================
+        // State aplikasi
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        let currentCategory = 'all';
+
+        // DOM Elements
+        const menuContainer = document.getElementById('menuContainer');
+        const cartBtn = document.getElementById('cartBtn');
+        const cartModal = document.getElementById('cartModal');
+        const cartItems = document.getElementById('cartItems');
+        const cartCount = document.getElementById('cartCount');
+        const cartTotal = document.getElementById('cartTotal');
+        const modalTotal = document.getElementById('modalTotal');
+        const closeBtn = document.querySelector('.close');
+        const tabs = document.querySelectorAll('.tab');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        const clearCartBtn = document.getElementById('clearCart');
+
+        // Format Rupiah
+        const formatRupiah = (number) => {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(number);
+        };
+
+        // Render Menu Items
+        function renderMenu() {
+            menuContainer.innerHTML = '';
+            
+            const filteredMenu = currentCategory === 'all' 
+                ? menuData 
+                : menuData.filter(item => item.category === currentCategory);
+            
+            if (filteredMenu.length === 0) {
+                menuContainer.innerHTML = '<p class="empty-cart" style="grid-column: 1/-1; text-align:center; padding:40px;">Tidak ada menu di kategori ini</p>';
+                return;
+            }
+            
+            filteredMenu.forEach(item => {
+                const menuItem = document.createElement('div');
+                menuItem.className = 'menu-item';
+                menuItem.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}" class="menu-img">
+                    <div class="menu-details">
+                        <h3 class="menu-title">${item.name}</h3>
+                        <p class="menu-desc">${item.description}</p>
+                        <div class="menu-footer">
+                            <span class="menu-price">${formatRupiah(item.price)}</span>
+                            <button class="add-to-cart" onclick="addToCart(${item.id})">
+                                <i class="fas fa-plus"></i> Tambah
+                            </button>
+                        </div>
+                    </div>
+                `;
+                menuContainer.appendChild(menuItem);
+            });
+        }
+
+        // Cart Functions
+        function addToCart(itemId) {
+            const item = menuData.find(i => i.id === itemId);
+            const existingItem = cart.find(i => i.id === itemId);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    ...item,
+                    quantity: 1
+                });
+            }
+            
+            updateCart();
+            showNotification(`${item.name} ditambahkan ke keranjang!`);
+        }
+
+        function removeFromCart(itemId) {
+            const itemIndex = cart.findIndex(i => i.id === itemId);
+            if (itemIndex > -1) {
+                cart.splice(itemIndex, 1);
+                updateCart();
+            }
+        }
+
+        function updateQuantity(itemId, change) {
+            const item = cart.find(i => i.id === itemId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(itemId);
+                } else {
+                    updateCart();
+                }
+            }
+        }
+
+        function updateCart() {
+            // Save to localStorage
+            localStorage.setItem('cart', JSON.stringify(cart));
+            
+            // Update UI
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            cartCount.textContent = totalItems;
+            cartTotal.textContent = formatRupiah(totalPrice);
+            modalTotal.textContent = formatRupiah(totalPrice);
+            
+            // Render cart items
+            renderCartItems();
+        }
+
+        function renderCartItems() {
+            cartItems.innerHTML = '';
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="empty-cart">Keranjang masih kosong</p>';
+                return;
+            }
+            
+            cart.forEach(item => {
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                cartItem.innerHTML = `
+                    <div>
+                        <h4>${item.name}</h4>
+                        <p>${formatRupiah(item.price)}</p>
+                    </div>
+                    <div class="item-controls">
+                        <button class="qty-btn" onclick="updateQuantity(${item.id}, -1)">-</button>
+                        <span>${item.quantity}</span>
+                        <button class="qty-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
+                        <button class="remove-btn" onclick="removeFromCart(${item.id})" style="margin-left:15px; color:red; background:none; border:none; cursor:pointer;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                cartItems.appendChild(cartItem);
+            });
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #4CAF50;
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => notification.remove(), 300);
+            }, 2000);
+        }
+
+        // Event Listeners
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Update category and render
+                currentCategory = tab.dataset.category;
+                renderMenu();
+            });
+        });
+
+        cartBtn.addEventListener('click', () => {
+            cartModal.style.display = 'block';
+        });
+
+        closeBtn.addEventListener('click', () => {
+            cartModal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === cartModal) {
+                cartModal.style.display = 'none';
+            }
+        });
+
+        checkoutBtn.addEventListener('click', () => {
+            if (cart.length === 0) {
+                alert('Keranjang masih kosong!');
+                return;
+            }
+            
+            // Format pesanan untuk dicetak
+            let message = "================================\n";
+            message += "       RESTORAN LEZAT\n";
+            message += "================================\n";
+            message += `Tanggal: ${new Date().toLocaleDateString('id-ID')}\n`;
+            message += `Waktu: ${new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'})}\n`;
+            message += `No. Meja: ${document.getElementById('tableNumber').textContent}\n`;
+            message += "================================\n\n";
+            message += "PESANAN:\n";
+            
+            let total = 0;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                message += `${item.name} x${item.quantity} = ${formatRupiah(itemTotal)}\n`;
+                total += itemTotal;
+            });
+            
+            message += "\n================================\n";
+            message += `TOTAL: ${formatRupiah(total)}\n`;
+            message += "================================\n";
+            message += "\nTerima kasih atas pesanan Anda!\n";
+            message += "Pesanan akan segera diproses.";
+            
+            // Tampilkan struk
+            alert(message);
+            
+            // Untuk produksi: bisa kirim ke printer atau kitchen display system
+            console.log("Struk pesanan:\n", message);
+            
+            // Optional: Clear cart setelah order
+            const confirmClear = confirm('Pesanan berhasil dikirim ke dapur!\n\nKosongkan keranjang?');
+            if (confirmClear) {
+                cart = [];
+                updateCart();
+                cartModal.style.display = 'none';
+            }
+        });
+
+        clearCartBtn.addEventListener('click', () => {
+            if (cart.length === 0) {
+                alert('Keranjang sudah kosong!');
+                return;
+            }
+            
+            if (confirm('Apakah Anda yakin ingin mengosongkan keranjang?')) {
+                cart = [];
+                updateCart();
+            }
+        });
+
+        // Simulasi nomor meja (untuk demo)
+        function setTableNumber() {
+            const tableNumbers = ['A01', 'A02', 'B01', 'B02', 'C01', 'C02', 'VIP1', 'VIP2'];
+            const randomTable = tableNumbers[Math.floor(Math.random() * tableNumbers.length)];
+            document.getElementById('tableNumber').textContent = randomTable;
+        }
+
+        // Inisialisasi
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMenu();
+            updateCart();
+            setTableNumber();
+            
+            // Add CSS animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>
